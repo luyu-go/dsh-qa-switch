@@ -487,7 +487,7 @@ export async function apply(ctx, config = {}) {
   // returns a human-readable outcome; the logged command events drive state.
   ctx.inject(['commands'], (commandCtx) => {
     commandCtx.commands.register({
-      definitionId: '@local/dsh-qa-switch',
+      definitionId: 'dsh-qa-switch',
       name: COMMAND_NAME,
       description: '切换只读问答模式 / Toggle read-only Q&A mode',
       input: { hint: '[off]' },

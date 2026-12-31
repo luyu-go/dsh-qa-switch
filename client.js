@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-qa-switch',
+  id: 'dsh-qa-switch',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -231,7 +231,7 @@ window.__ModuleLoader__.load({
 
         ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
           name: 'conversation.input.left',
-          id: '@local/dsh-qa-switch',
+          id: 'dsh-qa-switch',
           order: 20,
           locale: NS,
           inject: sessionId => ({

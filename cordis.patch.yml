@@ -4,5 +4,5 @@
 # Client: localized composer button beside the input tools.
 - insert:
     - id: qa-switch
-      name: '@local/dsh-qa-switch'
+      name: 'dsh-qa-switch'
       config: {}

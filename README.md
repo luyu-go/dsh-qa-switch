@@ -97,7 +97,7 @@ DSH 中“插话发送”和“排队消息 → 插话发送”最终都调用 A
 
 ```yaml
 - id: qa-switch
-  name: '@local/dsh-qa-switch'
+  name: 'dsh-qa-switch'
   config:
     # 追加信任的只读/查询工具（默认未识别的 MCP 工具会被拒绝）
     allowTools:
@@ -133,8 +133,8 @@ DSH 中“插话发送”和“排队消息 → 插话发送”最终都调用 A
 - `npm test`：30 项 Node 内置测试全部通过，覆盖现代与 0.2.0 旧式投影适配、空闲/运行中开启关闭、下一轮生效、取消待切换、命令失败不改状态、默认拒绝/放行工具名、配置覆盖、`agent/created` 新 Agent、卸载恢复、重复安装和“绝不追加自定义事件类型”。
 - `node --check index.js`、`node --check client.js`：语法通过。
 - 接口核对来源：当前桌面安装的 DSH `0.4.0-rc.2` 运行时与包源码；npm 发布的 `@deepseek-ai/dsh`、`dsh-tools`、`dsh-session-projection`、`dsh-agent-loop`、`dsh-commands`、`dsh-system-prompt`、`dsh-client-locale`、`dsh-api-remotes`、`dsh-client-ui-conversation` 的 `0.2.0-rc.1` 与 `0.3.0-rc.5` 包，以及 `0.2.3-alpha.4` 的接口文档。
-- **真实宿主运行验证（DSH 0.4.0-rc.2，隔离 profile）**：打包内容已安装到独立的 `qa-harness` profile；启动真实 Web 服务后，页面引导清单包含 `@local/dsh-qa-switch/client.js`（`immediately: true`）。通过已认证 RPC 验证：`commands/list` 中出现本插件 `/ask`；`session/list` 的投影包含 `qa-switch` 且初始为 `{ active: false, pending: false }`；执行 `/ask` 后为 `{ active: true, pending: false }`；非法参数 `/ask hello` 返回中英文用法错误且仍保持 `active: true`；`/ask off` 后 `active: false`；再次 `/ask` 恢复 `active: true`。会话事件水位随每次命令推进。
-- **桌面端真实运行验证**：通过插件管理器把 `1.5.0` 包安装到当前 `desktop` profile（`@local/dsh-qa-switch` 1.5.0）。客户端按钮使用插槽注册的 `locale: NS` 注入 `t`、标准 `useProjection` 与注册项 `inject` 提供的 `toggleQaMode`；客户端 `inject` 同时声明 `remote` 与 `remote:commands`，因此 `ctx.remote.commands.execute` 在桌面端可用（此前只声明 `remote`，点击后远程命名空间为空，界面报“切换失败”）。安装后通过 DSH 客户端 `Slots.listSubTree` 检查 `conversation.input.left`：条目 `@local/dsh-qa-switch`（order 20）为 `active: true`，与官方 `agent-preset` 同列在输入框左侧工具行；客户端样式为半透明 `color-mix` 胶囊并由主题 token 派生。
+- **真实宿主运行验证（DSH 0.4.0-rc.2，隔离 profile）**：打包内容已安装到独立的 `qa-harness` profile；启动真实 Web 服务后，页面引导清单包含 `dsh-qa-switch/client.js`（`immediately: true`）。通过已认证 RPC 验证：`commands/list` 中出现本插件 `/ask`；`session/list` 的投影包含 `qa-switch` 且初始为 `{ active: false, pending: false }`；执行 `/ask` 后为 `{ active: true, pending: false }`；非法参数 `/ask hello` 返回中英文用法错误且仍保持 `active: true`；`/ask off` 后 `active: false`；再次 `/ask` 恢复 `active: true`。会话事件水位随每次命令推进。
+- **桌面端真实运行验证**：通过插件管理器把 `1.5.0` 包安装到当前 `desktop` profile（`dsh-qa-switch` 1.5.0）。客户端按钮使用插槽注册的 `locale: NS` 注入 `t`、标准 `useProjection` 与注册项 `inject` 提供的 `toggleQaMode`；客户端 `inject` 同时声明 `remote` 与 `remote:commands`，因此 `ctx.remote.commands.execute` 在桌面端可用（此前只声明 `remote`，点击后远程命名空间为空，界面报“切换失败”）。安装后通过 DSH 客户端 `Slots.listSubTree` 检查 `conversation.input.left`：条目 `dsh-qa-switch`（order 20）为 `active: true`，与官方 `agent-preset` 同列在输入框左侧工具行；客户端样式为半透明 `color-mix` 胶囊并由主题 token 派生。
 - **验证边界**：本环境的桌面与浏览器窗口控制授权超时，未能通过截图逐像素检查按钮外观或人工点击；按钮存在性、位置与活动状态由宿主自身的 `Slots` 检查接口确认，开关行为由真实宿主 RPC 与 30 项自动化测试覆盖。未逐个小版本启动全部预发布版；“运行中切换下一轮生效、插话转下一轮排队”的行为由自动化测试覆盖，未在真实模型长回合中端到端演练。若遇到未列出的版本特定问题，请反馈 DSH 版本、插件日志和按钮/RPC 错误。
 
 ## 开发 / Development
