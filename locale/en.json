@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Q&A mode switch",
+    "description": "Adds a bilingual Q&A switch beside the composer. When on, only read-only and network-query tools are allowed and changing tools are blocked. Toggling during a running turn applies at the next turn, leaving the current turn unchanged. Official interjections are queued for the next turn while Q&A is active. State is kept per session and survives reopening."
+  }
+}

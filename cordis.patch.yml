@@ -1,0 +1,8 @@
+# Read-only Q&A switch.
+# Host: persistent per-session projection, read-only tool guard, policy section,
+# /ask command, and turn-aware interjection queueing.
+# Client: localized composer button beside the input tools.
+- insert:
+    - id: qa-switch
+      name: '@local/dsh-qa-switch'
+      config: {}

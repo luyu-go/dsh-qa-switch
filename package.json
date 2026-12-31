@@ -1,0 +1,71 @@
+{
+    "name":  "dsh-qa-switch",
+    "version":  "1.0.0",
+    "private":  false,
+    "type":  "module",
+    "description":  "Read-only Q\u0026A mode switch for DeepSeek Harness, with per-session turn-boundary switching and queued interjections.",
+    "exports":  {
+                    ".":  "./index.js",
+                    "./client":  "./client.js",
+                    "./locale/*.json":  "./locale/*.json",
+                    "./icon":  "./icon.svg",
+                    "./package.json":  "./package.json"
+                },
+    "files":  [
+                  "index.js",
+                  "client.js",
+                  "cordis.patch.yml",
+                  "locale/*.json",
+                  "icon.svg",
+                  "README.md",
+                  "LICENSE",
+                  "assets/payment-qr.png"
+              ],
+    "dsh":  {
+                "bundle":  {
+                               "patch":  "./cordis.patch.yml"
+                           },
+                "client":  {
+                               "platform":  "web",
+                               "immediately":  true,
+                               "inject":  [
+                                              "@deepseek-ai/dsh-api-remotes",
+                                              "@deepseek-ai/dsh-client-locale",
+                                              "@deepseek-ai/dsh-client-ui-conversation"
+                                          ]
+                           }
+            },
+    "dependencies":  {
+                         "zod":  "^4.4.3"
+                     },
+    "engines":  {
+                    "node":  "\u003e=22.19.0",
+                    "dsh":  "\u003e=0.2.0-rc.1 \u003c0.4.1-0"
+                },
+    "scripts":  {
+                    "test":  "node --test",
+                    "check":  "node --check index.js \u0026\u0026 node --check client.js \u0026\u0026 node --test",
+                    "pack:check":  "npm pack --dry-run"
+                },
+    "keywords":  [
+                     "deepseek-harness",
+                     "dsh",
+                     "dsh-bundle",
+                     "dsh-plugin",
+                     "qa-mode",
+                     "read-only",
+                     "question-answering"
+                 ],
+    "license":  "MIT",
+    "publishConfig":  {
+                          "access":  "public"
+                      },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/luyu-go/dsh-qa-switch.git"
+                   },
+    "homepage":  "https://github.com/luyu-go/dsh-qa-switch#readme",
+    "bugs":  {
+                 "url":  "https://github.com/luyu-go/dsh-qa-switch/issues"
+             }
+}
