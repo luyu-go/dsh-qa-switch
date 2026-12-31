@@ -153,7 +153,7 @@ npm pack --dry-run
 
 If this plugin helps you, you can support the author with the WeChat Pay QR code below. Donations are entirely optional and do not affect plugin features.
 
-![微信收款码](assets/payment-qr.png)
+![微信收款码](assets/payment-qr.jpg)
 ## 许可 / License
 
 MIT

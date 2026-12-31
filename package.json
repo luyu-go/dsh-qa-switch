@@ -1,6 +1,6 @@
 {
     "name":  "dsh-qa-switch",
-    "version":  "1.0.0",
+    "version":  "1.0.1",
     "private":  false,
     "type":  "module",
     "description":  "Read-only Q\u0026A mode switch for DeepSeek Harness, with per-session turn-boundary switching and queued interjections.",
@@ -19,7 +19,7 @@
                   "icon.svg",
                   "README.md",
                   "LICENSE",
-                  "assets/payment-qr.png"
+                  "assets/payment-qr.jpg"
               ],
     "dsh":  {
                 "bundle":  {
