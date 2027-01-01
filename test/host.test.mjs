@@ -321,7 +321,7 @@ for (const version of ['modern', 'legacy']) {
     assert.equal(agent.session.state.active, false)
     agent.session.append('turn/start', { turn: 3 })
     assert.equal(h.guard(agent, 'write'), undefined)
-    assert.equal(h.prompt(agent), '')
+    assert.equal(h.prompt(agent), NORMAL_POLICY)
     agent.steer('after leaving')
     assert.equal(agent.queue.at(-1).target, 'next-step')
   })
