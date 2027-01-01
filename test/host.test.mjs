@@ -203,7 +203,7 @@ for (const version of ['modern', 'legacy']) {
     assert.equal(h.warnings.length, 0)
 
     const agent = h.ctx.agentsList[0]
-    assert.equal(h.prompt(agent), '')
+    assert.equal(h.prompt(agent), NORMAL_POLICY)
     assert.equal(h.guard(agent, 'write'), undefined)
     agent.steer('first')
     assert.equal(agent.queue.at(-1).target, 'next-step')
@@ -221,7 +221,7 @@ for (const version of ['modern', 'legacy']) {
 
     // Another session is unaffected.
     assert.equal(h.guard(other, 'write'), undefined)
-    assert.equal(h.prompt(other), '')
+    assert.equal(h.prompt(other), NORMAL_POLICY)
     other.steer('other')
     assert.equal(other.queue.at(-1).target, 'next-step')
 
@@ -285,7 +285,7 @@ for (const version of ['modern', 'legacy']) {
     // The running turn is still unchanged: writes are not yet blocked, policy
     // is not yet injected, and interjections are still delivered immediately.
     assert.equal(h.guard(agent, 'write'), undefined)
-    assert.equal(h.prompt(agent), '')
+    assert.equal(h.prompt(agent), NORMAL_POLICY)
     agent.steer('interjection after toggle, same turn')
     assert.equal(agent.queue.at(-1).target, 'next-step')
 
