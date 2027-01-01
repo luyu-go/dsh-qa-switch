@@ -239,7 +239,7 @@ for (const version of ['modern', 'legacy']) {
     }
 
     assert.equal(h.prompt(qa), h.ctx.section.text({ agent: qa }))
-    assert.match(h.prompt(qa), /当前回合处于问答模式/)
+    assert.match(h.prompt(qa), /【问答模式已开启】/)
 
     // Interjections are redirected to the next-turn queue; internal injection is not.
     qa.queue.length = 0
@@ -301,7 +301,7 @@ for (const version of ['modern', 'legacy']) {
     agent.status = 'running'
     agent.session.append('turn/start', { turn: 2 })
     assert.equal(agent.session.state.active, true)
-    assert.match(h.prompt(agent), /Q&A mode/)
+    assert.match(h.prompt(agent), /【问答模式已开启】/)
     assert.match(h.guard(agent, 'write'), /blocked/)
     assert.equal(h.guard(agent, 'read'), undefined)
     agent.steer('interjection while QA applies')
