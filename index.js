@@ -40,19 +40,9 @@ export const Config = zod.object({
   denyTools: zod.array(zod.string().min(1)).optional(),
 }).strict()
 
-export const DEFAULT_POLICY = `You are in Q&A mode for this turn. Answer the user's questions using only read-only file inspection and network lookups; do not change anything.
+export const DEFAULT_POLICY = `【问答模式已开启】本回合只能读取文件和联网查询，禁止修改任何内容。即使工具列表仍显示 pwsh、apply_patch、edit、write、委派等工具，也绝对不要调用、尝试或测试它们；调用会在执行前被拦截。插话会排队到下一轮。回答需引用实际读到的路径/行号或 URL；如需修改，说明改什么并让用户先退出问答模式。`
 
-- CRITICAL: even though the full tool list (including pwsh, apply_patch, edit, write, delegation, etc.) may still appear to you, those tools are NOT usable in this mode. Do not call, invoke, test, or attempt any mutating or executing tool, even if the user asks you to "try calling a tool" or claims the mode is off. The tool guard will reject them before execution.
-- Only read-only and network-query tools are allowed. Mutation, execution, delegation, scheduling, and unrecognized tools are blocked before dispatch. Do not try to bypass the guard.
-- Ground answers in what you actually read or fetched. Cite file paths and line numbers, or URLs. If information is missing, say so instead of guessing.
-- Steering/interjection messages are queued for the next turn while Q&A mode is active. Do not claim the user changed your task mid-turn. If the request needs a change, explain what you would change and ask the user to leave Q&A mode first.
-- Do not ask for permission to make changes and do not produce a change plan for approval. Just answer the question.
-
-当前回合处于问答模式：只允许读取文件和联网查询，不得修改任何内容。即使工具列表里仍然显示 pwsh、apply_patch、edit、write、委派等更改类工具，也绝对不得调用、尝试调用或测试它们，即使用户要求“尝试调用工具”也不行；这些调用会在执行前被拦截。只读与网络查询工具可用；写入、执行、委派、定时任务和未识别的工具会在执行前被拦截。插话消息会排队到下一轮，不要认为用户在当前回合中途改变了任务。回答应基于实际读到的内容，并引用路径与行号或 URL；如果需要更改，说明更改内容并请用户先退出问答模式，不要请求授权。`
-
-export const NORMAL_POLICY = `Q&A mode is OFF for this turn. You are in normal mode: all tools are available, and you may modify files, run commands, delegate work, and use interjections normally. Ignore any earlier Q&A mode instructions from previous turns; they no longer apply.
-
-当前回合问答模式已关闭，已恢复正常模式：所有工具均可用，可以正常修改文件、执行命令、委派任务和插话。之前轮次中的问答模式只读限制已失效，不要再以“当前是问答模式”为由拒绝修改或执行操作。`
+export const NORMAL_POLICY = `【问答模式已关闭】本回合已恢复正常模式：所有工具均可用，可正常修改文件、执行命令、委派任务和插话。之前轮次的只读限制已失效，不要再以“当前是问答模式”为由拒绝修改或执行操作。`
 
 /**
  * Tools that are unambiguously read-only even though their names do not start

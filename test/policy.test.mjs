@@ -170,11 +170,11 @@ test('Config accepts an empty row and validates optional fields', () => {
   assert.equal(Config.safeParse({ unknown: true }).success, false)
 })
 
-test('policy text covers read-only restriction and queued interjections in both languages', () => {
-  assert.match(DEFAULT_POLICY, /read-only/)
-  assert.match(DEFAULT_POLICY, /interjection/i)
-  assert.match(DEFAULT_POLICY, /只读/)
-  assert.match(DEFAULT_POLICY, /插话|中途/)
+test('policy text covers read-only restriction and queued interjections concisely', () => {
+  assert.match(DEFAULT_POLICY, /只能读取文件和联网查询/)
+  assert.match(DEFAULT_POLICY, /禁止修改/)
+  assert.match(DEFAULT_POLICY, /绝对不要调用/)
+  assert.match(DEFAULT_POLICY, /插话/)
 })
 
 test('projection definition is valid and exposes only active/pending to the client', () => {
