@@ -44,6 +44,34 @@ export const DEFAULT_POLICY = `【问答模式已开启】本回合只能读取�
 
 export const NORMAL_POLICY = `【问答模式已关闭】本回合已恢复正常模式：所有工具均可用，可正常修改文件、执行命令、委派任务和插话。之前轮次的只读限制已失效，不要再以“当前是问答模式”为由拒绝修改或执行操作。`
 
+export const SHORT_ON_POLICY = '【问答模式已开启】'
+export const SHORT_OFF_POLICY = '【问答模式已关闭】'
+
+/**
+ * Check whether the full on/off notices were already injected in the current
+ * (post-compaction) conversation. After that, only the short state marker is
+ * needed because the model can still see the earlier full instructions.
+ */
+function noticeHistory(session) {
+  const result = { fullOn: false, fullOff: false }
+  try {
+    const events = typeof session?.snapshotEvents === 'function' ? session.snapshotEvents() : []
+    for (let i = events.length - 1; i >= 0; i--) {
+      const event = events[i]
+      if (typeof event?.type === 'string' && event.type.startsWith('compaction/')) break
+      if (event?.type !== 'system/message') continue
+      const message = event.data?.message
+      const sections = message?.source?.sections
+      if (!Array.isArray(sections) || !sections.some(section => section?.name === SECTION_NAME)) continue
+      const text = (message.content || []).map(block => block?.text || '').join('\n')
+      if (text.includes('禁止修改任何内容')) result.fullOn = true
+      if (text.includes('所有工具均可用')) result.fullOff = true
+      if (result.fullOn && result.fullOff) break
+    }
+  } catch {}
+  return result
+}
+
 /**
  * Tools that are unambiguously read-only even though their names do not start
  * with a read verb handled by the classifier below.
@@ -425,7 +453,9 @@ export async function apply(ctx, config = {}) {
       : 500) + 5,
     text: (context) => {
       const session = context?.agent?.session ?? context?.session
-      return isActive(session) ? policy : NORMAL_POLICY
+      const history = noticeHistory(session)
+      if (isActive(session)) return history.fullOn ? SHORT_ON_POLICY : policy
+      return history.fullOff ? SHORT_OFF_POLICY : NORMAL_POLICY
     },
   }), 'qa-switch: policy section')
 
