@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   COMMAND_NAME,
+  NORMAL_POLICY,
   PROJECTION_KEY,
   SECTION_NAME,
   apply,
@@ -256,7 +257,7 @@ for (const version of ['modern', 'legacy']) {
     assert.equal(off.kind, 'success')
     assert.equal(off.text, '')
     assert.equal(qa.session.state.active, false)
-    assert.equal(h.prompt(qa), '')
+    assert.equal(h.prompt(qa), NORMAL_POLICY)
     assert.equal(h.guard(qa, 'write'), undefined)
     qa.queue.length = 0
     qa.steer('steer again')
