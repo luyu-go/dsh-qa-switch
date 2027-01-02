@@ -1,6 +1,6 @@
 {
   "name": "dsh-qa-switch",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": false,
   "type": "module",
   "description": "Read-only Q&A mode switch for DeepSeek Harness, with per-session turn-boundary switching and queued interjections.",

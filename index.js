@@ -48,17 +48,26 @@ export const SHORT_ON_POLICY = '【问答模式已开启】'
 export const SHORT_OFF_POLICY = '【问答模式已关闭】'
 
 /**
- * Check whether the full on/off notices were already injected in the current
- * (post-compaction) conversation. After that, only the short state marker is
- * needed because the model can still see the earlier full instructions.
+ * Check whether the full on/off notices are still visible in the current
+ * (post-compaction) conversation. Compaction may delete earlier runtime-context
+ * snapshots; in that case the full notice must be sent again in this round.
  */
-function noticeHistory(session) {
+export function noticeHistory(session) {
   const result = { fullOn: false, fullOff: false }
   try {
     const events = typeof session?.snapshotEvents === 'function' ? session.snapshotEvents() : []
+    let surface = null
+    try {
+      const nodes = session?.surface?.nodes
+      if (nodes && typeof nodes[Symbol.iterator] === 'function') surface = new Set(nodes)
+    } catch {}
     for (let i = events.length - 1; i >= 0; i--) {
       const event = events[i]
-      if (typeof event?.type === 'string' && event.type.startsWith('compaction/')) break
+      // Without a surface view, fall back to treating compaction as a cut-off.
+      if (surface === null && typeof event?.type === 'string' && (event.type.startsWith('compaction/') || event.type === 'compaction/summary')) break
+      // A retained runtime-context or system message that was replaced by
+      // compaction is no longer visible to the model.
+      if (surface !== null && typeof event?.seq === 'number' && !surface.has(event.seq)) continue
       const message = event?.data?.message
       const source = message?.source
       const isSystemPrompt = event?.type === 'system/message'
