@@ -59,9 +59,12 @@ function noticeHistory(session) {
     for (let i = events.length - 1; i >= 0; i--) {
       const event = events[i]
       if (typeof event?.type === 'string' && event.type.startsWith('compaction/')) break
-      if (event?.type !== 'system/message') continue
-      const message = event.data?.message
-      const sections = message?.source?.sections
+      const message = event?.data?.message
+      const source = message?.source
+      const isSystemPrompt = event?.type === 'system/message'
+      const isRuntimeContext = event?.type === 'user/message' && source?.kind === 'runtime-context'
+      if (!isSystemPrompt && !isRuntimeContext) continue
+      const sections = source?.sections
       if (!Array.isArray(sections) || !sections.some(section => section?.name === SECTION_NAME)) continue
       const text = (message.content || []).map(block => block?.text || '').join('\n')
       if (text.includes('禁止修改任何内容')) result.fullOn = true
@@ -443,21 +446,26 @@ export async function apply(ctx, config = {}) {
     }
   }
 
-  // Soft guidance. Only rendered when the committed state is active; because a
-  // pending request is applied on turn/start, the first model request of the
-  // new turn already receives this policy.
-  ctx.effect(() => ctx.systemPrompt.section({
-    name: SECTION_NAME,
-    order: (typeof ctx.systemPrompt.getSectionOrder === 'function'
-      ? ctx.systemPrompt.getSectionOrder('PLAN_POLICY')
-      : 500) + 5,
-    text: (context) => {
-      const session = context?.agent?.session ?? context?.session
-      const history = noticeHistory(session)
-      if (isActive(session)) return history.fullOn ? SHORT_ON_POLICY : policy
-      return history.fullOff ? SHORT_OFF_POLICY : NORMAL_POLICY
-    },
-  }), 'qa-switch: policy section')
+  // Soft guidance. Prefer dynamic runtime context (appended at the end of the
+  // new turn's input) so the system prompt prefix and its KV cache stay stable.
+  // Older DSH versions without systemPrompt.context fall back to a section.
+  ctx.effect(() => {
+    const definition = {
+      name: SECTION_NAME,
+      order: (typeof ctx.systemPrompt.getSectionOrder === 'function'
+        ? ctx.systemPrompt.getSectionOrder('PLAN_POLICY')
+        : 500) + 5,
+      text: (context) => {
+        const session = context?.agent?.session ?? context?.session
+        const history = noticeHistory(session)
+        if (isActive(session)) return history.fullOn ? SHORT_ON_POLICY : policy
+        return history.fullOff ? SHORT_OFF_POLICY : NORMAL_POLICY
+      },
+    }
+    return typeof ctx.systemPrompt.context === 'function'
+      ? ctx.systemPrompt.context(definition)
+      : ctx.systemPrompt.section(definition)
+  }, 'qa-switch: policy context')
 
   // Hard guard. Evaluated before dispatch for every tool call. Unknown tools
   // fail closed in Q&A mode.
